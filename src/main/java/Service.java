@@ -1,5 +1,8 @@
 import java.util.Collection;
 import java.util.ArrayList;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileReader;
@@ -59,4 +62,20 @@ public class Service {
         reader.close();
         return reto;
     }
+
+  public boolean deleteStudent(String firstName, String lastName) throws IOException {
+    var path = Path.of("db.txt");
+    var lines = new ArrayList<>(Files.readAllLines(path, Charset.defaultCharset()));
+
+    for (int i = 0; i < lines.size(); i++) {
+      String[] data = lines.get(i).split(" ");
+      if (data.length == 4 && data[0].equals(firstName)
+          && data[1].equals(lastName)) {
+        lines.remove(i);
+        Files.write(path, lines, Charset.defaultCharset());
+        return true;
+      }
+    }
+    return false;
+  }
 }

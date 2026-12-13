@@ -30,13 +30,15 @@ class Main {
                 System.out.println("Aby dodać studenta wpisz 1.");
                 System.out.println("Aby wypisać wszystkich studentów wpisz 2.");
                 System.out.println("Aby wyszukać po imieniu studenta wpisz 3.");
+                System.out.println("4. Usuń studenta");
                 System.out.println("Aby wyjsc 0.");
 
                 int userChoice = scanner.nextInt();
+                scanner.nextLine();
 
                 switch(userChoice){
                     case 1:
-                        case1();
+                        case1(scanner);
                         System.out.println("Dodano studenta, powrót do menu\n");
                         break;
                     case 2:
@@ -45,8 +47,11 @@ class Main {
                         System.out.println("Wypisano wszystkich studentów, powrót do menu\n");
                         break;
                     case 3:
-                        case3();
+                        case3(scanner);
                         System.out.println("Wyszukano studenta, powrót do menu\n");
+                        break;
+                    case 4:
+                        case4(scanner);
                         break;
                     case 0:
                         System.out.println("Zegnaj!");
@@ -57,9 +62,7 @@ class Main {
     }
 
 
-    private static void case1() throws IOException {
-
-            Scanner scanner = new Scanner(System.in);
+    private static void case1(Scanner scanner) throws IOException {
             System.out.println("Podaj imie studenta:");
             String firstName = scanner.nextLine();
             System.out.println("Podaj nazwisko studenta:");
@@ -92,8 +95,7 @@ class Main {
         }
     }
 
-    private static void case3() throws IOException {
-            Scanner scanner = new Scanner(System.in);
+    private static void case3(Scanner scanner) throws IOException {
             System.out.println("Podaj imie studenta, aby go wyszukać: ");
             String findLine = scanner.nextLine();
 
@@ -103,5 +105,19 @@ class Main {
           for(Student current : students) {
             System.out.println("Pełne dane: " + current.ToString());
           }
+    }
+
+    private static void case4(Scanner scanner) throws IOException {
+        System.out.println("Podaj imię studenta:");
+        String firstName = scanner.nextLine().trim();
+        System.out.println("Podaj nazwisko studenta:");
+        String lastName = scanner.nextLine().trim();
+
+        Service s = new Service();
+        if (s.deleteStudent(firstName, lastName)) {
+            System.out.println("Usunięto studenta, powrót do menu\n");
+        } else {
+            System.out.println("Nie znaleziono studenta, powrót do menu\n");
+        }
     }
 }
