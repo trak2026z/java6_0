@@ -31,6 +31,7 @@ class Main {
                 System.out.println("Aby wypisać wszystkich studentów wpisz 2.");
                 System.out.println("Aby wyszukać po imieniu studenta wpisz 3.");
                 System.out.println("4. Usuń studenta");
+                System.out.println("5. Zaktualizuj dane studenta");
                 System.out.println("Aby wyjsc 0.");
 
                 int userChoice = scanner.nextInt();
@@ -52,6 +53,9 @@ class Main {
                         break;
                     case 4:
                         case4(scanner);
+                        break;
+                    case 5:
+                        case5(scanner);
                         break;
                     case 0:
                         System.out.println("Zegnaj!");
@@ -116,6 +120,34 @@ class Main {
         Service s = new Service();
         if (s.deleteStudent(firstName, lastName)) {
             System.out.println("Usunięto studenta, powrót do menu\n");
+        } else {
+            System.out.println("Nie znaleziono studenta, powrót do menu\n");
+        }
+    }
+
+    private static void case5(Scanner scanner) throws IOException {
+        System.out.println("Podaj imię studenta:");
+        String firstName = scanner.nextLine().trim();
+        System.out.println("Podaj nazwisko studenta:");
+        String lastName = scanner.nextLine().trim();
+
+        System.out.println("Podaj nowy wiek studenta:");
+        int newAge;
+        try {
+            newAge = Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Wiek musi być liczbą całkowitą.");
+            return;
+        }
+
+        if (newAge <= 0) {
+            System.out.println("Wiek musi być większy od zera.");
+            return;
+        }
+
+        Service s = new Service();
+        if (s.updateStudentAge(firstName, lastName, newAge)) {
+            System.out.println("Zaktualizowano dane studenta, powrót do menu\n");
         } else {
             System.out.println("Nie znaleziono studenta, powrót do menu\n");
         }

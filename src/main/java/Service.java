@@ -78,4 +78,26 @@ public class Service {
     }
     return false;
   }
+
+  public boolean updateStudentAge(String firstName, String lastName, int newAge)
+      throws IOException {
+    if (newAge <= 0) {
+      throw new IllegalArgumentException("Wiek musi być większy od zera.");
+    }
+
+    var path = Path.of("db.txt");
+    var lines = new ArrayList<>(Files.readAllLines(path, Charset.defaultCharset()));
+
+    for (int i = 0; i < lines.size(); i++) {
+      String[] data = lines.get(i).split(" ");
+      if (data.length == 4 && data[0].equals(firstName)
+          && data[1].equals(lastName)) {
+        Student updated = new Student(data[0], data[1], newAge, data[3]);
+        lines.set(i, updated.ToString());
+        Files.write(path, lines, Charset.defaultCharset());
+        return true;
+      }
+    }
+    return false;
+  }
 }
