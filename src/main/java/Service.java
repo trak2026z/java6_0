@@ -53,6 +53,23 @@ public class Service {
     return students;
   }
 
+  public ArrayList<Student> filterStudentsByAge(int minAge, int maxAge)
+      throws IOException {
+    Student.validateAge(minAge);
+    Student.validateAge(maxAge);
+    if (minAge > maxAge) {
+      throw new IllegalArgumentException("Minimalny wiek nie może być większy od maksymalnego.");
+    }
+
+    var result = new ArrayList<Student>();
+    for (Student student : getStudents()) {
+      if (student.GetAge() >= minAge && student.GetAge() <= maxAge) {
+        result.add(student);
+      }
+    }
+    return result;
+  }
+
   public Student findStudentByAlbumNumber(String albumNumber) throws IOException {
     for (Student student : getStudents()) {
       if (student.getAlbumNumber().equals(albumNumber)) {

@@ -20,6 +20,7 @@ class Main {
             System.out.println("4. Usuń studenta");
             System.out.println("5. Zaktualizuj dane studenta");
             System.out.println("6. Wyświetl posortowaną listę studentów");
+            System.out.println("7. Filtruj studentów");
             System.out.println("Aby wyjść wpisz 0.");
 
             if (!scanner.hasNextLine()) break;
@@ -45,15 +46,18 @@ class Main {
                     case 6:
                         case6(scanner);
                         break;
+                    case 7:
+                        case7(scanner);
+                        break;
                     case 0:
                         System.out.println("Żegnaj!");
                         shouldContinue = false;
                         break;
                     default:
-                        System.out.println("Wybierz opcję od 0 do 6.");
+                        System.out.println("Wybierz opcję od 0 do 7.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Wybierz opcję od 0 do 6.");
+                System.out.println("Wybierz opcję od 0 do 7.");
             } catch (IOException e) {
                 System.out.println("Błąd bazy danych: " + e.getMessage());
             } catch (NoSuchElementException e) {
@@ -171,6 +175,32 @@ class Main {
         var students = s.getSortedStudents(comparator);
         if (students.isEmpty()) {
             System.out.println("Brak studentów w bazie.");
+        } else {
+            for (Student student : students) {
+                System.out.println(student.ToString());
+            }
+        }
+    }
+
+    private static void case7(Scanner scanner) throws IOException {
+        int minAge;
+        int maxAge;
+
+        while (true) {
+            minAge = readAge(scanner, "Podaj minimalny wiek studenta:");
+            maxAge = readAge(scanner, "Podaj maksymalny wiek studenta:");
+
+            if (minAge <= maxAge) {
+                break;
+            }
+            System.out.println("Minimalny wiek nie może być większy od maksymalnego.");
+        }
+
+        Service s = new Service();
+        var students = s.filterStudentsByAge(minAge, maxAge);
+
+        if (students.isEmpty()) {
+            System.out.println("Brak studentów w podanym przedziale wieku.");
         } else {
             for (Student student : students) {
                 System.out.println(student.ToString());
