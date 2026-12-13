@@ -1,11 +1,10 @@
 import java.io.IOException;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 class Main {
 
-    public static String dataU;
-
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         boolean shouldContinue = true;
 
@@ -18,10 +17,9 @@ class Main {
             System.out.println("5. Zaktualizuj dane studenta");
             System.out.println("Aby wyjść wpisz 0.");
 
-            int userChoice = scanner.nextInt();
-            scanner.nextLine();
-
+            if (!scanner.hasNextLine()) break;
             try {
+                int userChoice = Integer.parseInt(scanner.nextLine().trim());
                 switch (userChoice) {
                     case 1:
                         case1(scanner);
@@ -43,46 +41,40 @@ class Main {
                         System.out.println("Żegnaj!");
                         shouldContinue = false;
                         break;
+                    default:
+                        System.out.println("Wybierz opcję od 0 do 5.");
                 }
+            } catch (NumberFormatException e) {
+                System.out.println("Wybierz opcję od 0 do 5.");
             } catch (IOException e) {
                 System.out.println("Błąd bazy danych: " + e.getMessage());
+            } catch (NoSuchElementException e) {
+                System.out.println("Zakończono wprowadzanie danych.");
+                shouldContinue = false;
             }
         }
     }
 
     private static void case1(Scanner scanner) throws IOException {
-        String albumNumber = readAlbumNumber(scanner);
-        if (albumNumber == null) return;
-
-        System.out.println("Podaj imię studenta:");
-        String firstName = scanner.nextLine().trim();
-        System.out.println("Podaj nazwisko studenta:");
-        String lastName = scanner.nextLine().trim();
-        if (!firstName.matches("\\S+") || !lastName.matches("\\S+")) {
-            System.out.println("Imię i nazwisko nie mogą być puste ani zawierać spacji.");
-            return;
-        }
-        System.out.println("Podaj wiek studenta:");
-        int age = scanner.nextInt();
-        System.out.println("Podaj dzień urodzenia studenta:");
-        int birthDay = scanner.nextInt();
-        System.out.println("Podaj miesiąc urodzenia studenta:");
-        int birthMonth = scanner.nextInt();
-        System.out.println("Podaj rok urodzenia studenta:");
-        int birthYear = scanner.nextInt();
-        scanner.nextLine();
-
-        fullData(birthDay, birthMonth, birthYear);
         Service s = new Service();
-        if (s.addStudent(new Student(albumNumber, firstName, lastName, age, dataU))) {
-            System.out.println("Dodano studenta, powrót do menu\n");
-        } else {
-            System.out.println("Numer albumu już istnieje, powrót do menu\n");
+        String albumNumber;
+        while (true) {
+            albumNumber = readAlbumNumber(scanner);
+            if (s.findStudentByAlbumNumber(albumNumber) == null) {
+                break;
+            }
+            System.out.println("Numer albumu już istnieje. Podaj inny numer.");
         }
-    }
+        String firstName = readName(scanner, "Podaj imię studenta:", "Imię");
+        String lastName = readName(scanner, "Podaj nazwisko studenta:", "Nazwisko");
+        int age = readAge(scanner, "Podaj wiek studenta:");
+        String birthDate = readBirthDate(scanner);
 
-    static String fullData(int birthDay, int birthMonth, int birthYear) {
-        return dataU = birthDay + "." + birthMonth + "." + birthYear;
+        while (!s.addStudent(new Student(albumNumber, firstName, lastName, age, birthDate))) {
+            System.out.println("Numer albumu już istnieje. Podaj inny numer.");
+            albumNumber = readAlbumNumber(scanner);
+        }
+        System.out.println("Dodano studenta, powrót do menu\n");
     }
 
     private static void case2() throws IOException {
@@ -94,7 +86,6 @@ class Main {
 
     private static void case3(Scanner scanner) throws IOException {
         String albumNumber = readAlbumNumber(scanner);
-        if (albumNumber == null) return;
         Service s = new Service();
         Student student = s.findStudentByAlbumNumber(albumNumber);
         if (student != null) {
@@ -106,7 +97,6 @@ class Main {
 
     private static void case4(Scanner scanner) throws IOException {
         String albumNumber = readAlbumNumber(scanner);
-        if (albumNumber == null) return;
         Service s = new Service();
         if (s.deleteStudent(albumNumber)) {
             System.out.println("Usunięto studenta, powrót do menu\n");
@@ -117,24 +107,12 @@ class Main {
 
     private static void case5(Scanner scanner) throws IOException {
         String albumNumber = readAlbumNumber(scanner);
-        if (albumNumber == null) return;
         Service s = new Service();
         if (s.findStudentByAlbumNumber(albumNumber) == null) {
             System.out.println("Nie znaleziono studenta, powrót do menu\n");
             return;
         }
-        System.out.println("Podaj nowy wiek studenta:");
-        int newAge;
-        try {
-            newAge = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Wiek musi być liczbą całkowitą.");
-            return;
-        }
-        if (newAge <= 0) {
-            System.out.println("Wiek musi być większy od zera.");
-            return;
-        }
+        int newAge = readAge(scanner, "Podaj nowy wiek studenta:");
         if (s.updateStudentAge(albumNumber, newAge)) {
             System.out.println("Zaktualizowano dane studenta, powrót do menu\n");
         } else {
@@ -143,12 +121,56 @@ class Main {
     }
 
     private static String readAlbumNumber(Scanner scanner) {
-        System.out.println("Podaj numer albumu studenta:");
-        String albumNumber = scanner.nextLine().trim();
-        if (!albumNumber.matches("[0-9]+")) {
-            System.out.println("Numer albumu musi składać się z cyfr.");
-            return null;
+        while (true) {
+            System.out.println("Podaj numer albumu studenta:");
+            String albumNumber = scanner.nextLine().trim();
+            try {
+                Student.validateAlbumNumber(albumNumber);
+                return albumNumber;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
         }
-        return albumNumber;
+    }
+
+    private static String readName(Scanner scanner, String prompt, String field) {
+        while (true) {
+            System.out.println(prompt);
+            String name = scanner.nextLine().trim();
+            try {
+                Student.validateName(name, field);
+                return name;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private static int readAge(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.println(prompt);
+            try {
+                int age = Integer.parseInt(scanner.nextLine().trim());
+                Student.validateAge(age);
+                return age;
+            } catch (NumberFormatException e) {
+                System.out.println("Wiek musi być liczbą całkowitą.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private static String readBirthDate(Scanner scanner) {
+        while (true) {
+            System.out.println("Podaj datę urodzenia (YYYY-MM-DD):");
+            String date = scanner.nextLine().trim();
+            try {
+                Student.validateBirthDate(date);
+                return date;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 }

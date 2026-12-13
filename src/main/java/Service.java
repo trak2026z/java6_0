@@ -35,7 +35,7 @@ public class Service {
       try {
         student = Student.Parse(line);
       } catch (IllegalArgumentException e) {
-        throw new IOException("Niepoprawny format db.txt. Sprawdź numer albumu i pozostałe pola.", e);
+        throw new IOException("Niepoprawny rekord w db.txt: " + e.getMessage(), e);
       }
       if (!albumNumbers.add(student.getAlbumNumber())) {
         throw new IOException("Powtórzony numer albumu w db.txt: " + student.getAlbumNumber());
@@ -67,9 +67,7 @@ public class Service {
   }
 
   public boolean updateStudentAge(String albumNumber, int newAge) throws IOException {
-    if (newAge <= 0) {
-      throw new IllegalArgumentException("Wiek musi być większy od zera.");
-    }
+    Student.validateAge(newAge);
     var students = new ArrayList<>(getStudents());
     for (int i = 0; i < students.size(); i++) {
       Student current = students.get(i);
