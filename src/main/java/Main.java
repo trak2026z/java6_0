@@ -1,4 +1,8 @@
 import java.io.IOException;
+import java.math.BigInteger;
+import java.text.Collator;
+import java.util.Comparator;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
@@ -15,6 +19,7 @@ class Main {
             System.out.println("3. Wyszukaj studenta po numerze albumu");
             System.out.println("4. Usuń studenta");
             System.out.println("5. Zaktualizuj dane studenta");
+            System.out.println("6. Wyświetl posortowaną listę studentów");
             System.out.println("Aby wyjść wpisz 0.");
 
             if (!scanner.hasNextLine()) break;
@@ -37,15 +42,18 @@ class Main {
                     case 5:
                         case5(scanner);
                         break;
+                    case 6:
+                        case6(scanner);
+                        break;
                     case 0:
                         System.out.println("Żegnaj!");
                         shouldContinue = false;
                         break;
                     default:
-                        System.out.println("Wybierz opcję od 0 do 5.");
+                        System.out.println("Wybierz opcję od 0 do 6.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Wybierz opcję od 0 do 5.");
+                System.out.println("Wybierz opcję od 0 do 6.");
             } catch (IOException e) {
                 System.out.println("Błąd bazy danych: " + e.getMessage());
             } catch (NoSuchElementException e) {
@@ -117,6 +125,56 @@ class Main {
             System.out.println("Zaktualizowano dane studenta, powrót do menu\n");
         } else {
             System.out.println("Nie znaleziono studenta, powrót do menu\n");
+        }
+    }
+
+    private static void case6(Scanner scanner) throws IOException {
+        Comparator<Student> comparator;
+
+        while (true) {
+            System.out.println("Wybierz kryterium sortowania:");
+            System.out.println("1. Alfabetycznie według imienia i nazwiska");
+            System.out.println("2. Według wieku – rosnąco");
+            System.out.println("3. Według wieku – malejąco");
+            System.out.println("4. Według numeru albumu");
+            System.out.println("0. Powrót do menu");
+
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1":
+                    Collator collator = Collator.getInstance(Locale.forLanguageTag("pl-PL"));
+                    collator.setStrength(Collator.SECONDARY);
+                    comparator = Comparator.comparing(Student::GetName, collator)
+                            .thenComparing(Student::GetLastName, collator);
+                    break;
+                case "2":
+                    comparator = Comparator.comparingInt(Student::GetAge);
+                    break;
+                case "3":
+                    comparator = Comparator.comparingInt(Student::GetAge).reversed();
+                    break;
+                case "4":
+                    comparator = Comparator.comparing(
+                            (Student student) -> new BigInteger(student.getAlbumNumber()))
+                            .thenComparing(Student::getAlbumNumber);
+                    break;
+                case "0":
+                    return;
+                default:
+                    System.out.println("Wybierz opcję od 0 do 4.");
+                    continue;
+            }
+            break;
+        }
+
+        Service s = new Service();
+        var students = s.getSortedStudents(comparator);
+        if (students.isEmpty()) {
+            System.out.println("Brak studentów w bazie.");
+        } else {
+            for (Student student : students) {
+                System.out.println(student.ToString());
+            }
         }
     }
 

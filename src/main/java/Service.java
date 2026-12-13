@@ -1,5 +1,6 @@
 import java.util.Collection;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -42,6 +43,13 @@ public class Service {
       }
       students.add(student);
     }
+    return students;
+  }
+
+  public ArrayList<Student> getSortedStudents(Comparator<Student> comparator)
+      throws IOException {
+    var students = new ArrayList<>(getStudents());
+    students.sort(comparator);
     return students;
   }
 
