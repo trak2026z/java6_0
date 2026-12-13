@@ -21,6 +21,7 @@ class Main {
             System.out.println("5. Zaktualizuj dane studenta");
             System.out.println("6. Wyświetl posortowaną listę studentów");
             System.out.println("7. Filtruj studentów");
+            System.out.println("8. Generuj raport");
             System.out.println("Aby wyjść wpisz 0.");
 
             if (!scanner.hasNextLine()) break;
@@ -49,15 +50,18 @@ class Main {
                     case 7:
                         case7(scanner);
                         break;
+                    case 8:
+                        case8();
+                        break;
                     case 0:
                         System.out.println("Żegnaj!");
                         shouldContinue = false;
                         break;
                     default:
-                        System.out.println("Wybierz opcję od 0 do 7.");
+                        System.out.println("Wybierz opcję od 0 do 8.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Wybierz opcję od 0 do 7.");
+                System.out.println("Wybierz opcję od 0 do 8.");
             } catch (IOException e) {
                 System.out.println("Błąd bazy danych: " + e.getMessage());
             } catch (NoSuchElementException e) {
@@ -205,6 +209,19 @@ class Main {
             for (Student student : students) {
                 System.out.println(student.ToString());
             }
+        }
+    }
+
+    private static void case8() throws IOException {
+        Service s = new Service();
+        String report = s.generateReport();
+        System.out.print(report);
+
+        try {
+            s.saveReport(report);
+            System.out.println("Raport zapisano do pliku report.txt.");
+        } catch (IOException e) {
+            System.out.println("Nie udało się zapisać report.txt: " + e.getMessage());
         }
     }
 

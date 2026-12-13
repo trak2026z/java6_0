@@ -2,6 +2,7 @@ import java.util.Collection;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Locale;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -68,6 +69,61 @@ public class Service {
       }
     }
     return result;
+  }
+
+  public String generateReport() throws IOException {
+    var students = getStudents();
+    var lines = new ArrayList<String>();
+    lines.add("RAPORT STUDENTÓW");
+    lines.add("Liczba wszystkich studentów: " + students.size());
+
+    if (students.isEmpty()) {
+      lines.add("Średni wiek studentów: brak danych");
+      lines.add("Najmłodsi studenci: brak danych");
+      lines.add("Najstarsi studenci: brak danych");
+      lines.add("Liczba studentów poniżej 25 lat: 0");
+    } else {
+      long sumAge = 0;
+      int minAge = Integer.MAX_VALUE;
+      int maxAge = Integer.MIN_VALUE;
+      int under25 = 0;
+
+      for (Student student : students) {
+        int age = student.GetAge();
+        sumAge += age;
+        minAge = Math.min(minAge, age);
+        maxAge = Math.max(maxAge, age);
+        if (age < 25) {
+          under25++;
+        }
+      }
+
+      double averageAge = (double) sumAge / students.size();
+      lines.add(String.format(Locale.forLanguageTag("pl-PL"),
+          "Średni wiek studentów: %.2f", averageAge));
+
+      lines.add("Najmłodsi studenci (" + minAge + " lat):");
+      for (Student student : students) {
+        if (student.GetAge() == minAge) {
+          lines.add("  " + student.ToString());
+        }
+      }
+
+      lines.add("Najstarsi studenci (" + maxAge + " lat):");
+      for (Student student : students) {
+        if (student.GetAge() == maxAge) {
+          lines.add("  " + student.ToString());
+        }
+      }
+
+      lines.add("Liczba studentów poniżej 25 lat: " + under25);
+    }
+
+    return String.join(System.lineSeparator(), lines) + System.lineSeparator();
+  }
+
+  public void saveReport(String report) throws IOException {
+    Files.writeString(Path.of("report.txt"), report);
   }
 
   public Student findStudentByAlbumNumber(String albumNumber) throws IOException {
